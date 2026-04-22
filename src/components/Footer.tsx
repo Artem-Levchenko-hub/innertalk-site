@@ -1,40 +1,137 @@
 import Link from 'next/link';
+import { footer, brand, nav } from '@/lib/copy';
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-32 border-t border-line bg-bg">
-      <div className="container-x py-16 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2">
-          <h3 className="h-display text-4xl md:text-5xl mb-6">
-            Готовы обсудить <br/>
-            <span className="text-accent">ваш проект?</span>
-          </h3>
-          <Link href="/contact" className="btn-primary">Написать нам</Link>
+    <footer
+      data-theme="dark"
+      className="relative"
+      style={{
+        background: 'var(--bg-sunken)',
+        color: 'var(--fg-base)',
+      }}
+    >
+      <div className="container-x pt-24 pb-10 md:pt-32 md:pb-12">
+        {/* Top row — wordmark, tagline, coordinates */}
+        <div className="grid grid-cols-12 gap-6 md:gap-8 items-start">
+          <div className="col-span-12 md:col-span-7">
+            <Link
+              href="/"
+              className="font-display text-[15px] font-medium inline-flex items-center gap-3"
+              style={{ color: 'var(--fg-base)' }}
+            >
+              <span
+                aria-hidden
+                className="block h-[7px] w-[7px] rounded-full"
+                style={{ background: 'var(--accent)' }}
+              />
+              Innertalk
+              <span style={{ color: 'var(--fg-subtle)' }}>/Studio</span>
+            </Link>
+            <p
+              className="type-body-l mt-8 max-w-md"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              {footer.tagline}
+            </p>
+          </div>
+
+          <div className="col-span-12 md:col-span-5 md:col-start-8">
+            <div
+              className="type-micro mb-2"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              COORDINATES
+            </div>
+            <div
+              className="type-body tabular"
+              style={{ color: 'var(--fg-base)' }}
+            >
+              {footer.coords}
+            </div>
+            <div
+              className="type-micro mt-1"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              {brand.timezone}
+            </div>
+          </div>
         </div>
 
-        <div>
-          <h4 className="eyebrow mb-4">Навигация</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/services" className="text-fg/70 hover:text-accent transition-colors">Услуги</Link></li>
-            <li><Link href="/works" className="text-fg/70 hover:text-accent transition-colors">Работы</Link></li>
-            <li><Link href="/about" className="text-fg/70 hover:text-accent transition-colors">О нас</Link></li>
-            <li><Link href="/contact" className="text-fg/70 hover:text-accent transition-colors">Контакты</Link></li>
-          </ul>
+        {/* Hairline separator */}
+        <div
+          className="my-16 md:my-20 h-px"
+          style={{ background: 'var(--line-hairline)' }}
+        />
+
+        {/* Columns */}
+        <div className="grid grid-cols-12 gap-6 md:gap-8">
+          {footer.columns.map((col, i) => (
+            <div key={i} className="col-span-6 md:col-span-3">
+              <div
+                className="type-micro mb-5"
+                style={{ color: 'var(--fg-subtle)' }}
+              >
+                {col.title.toUpperCase()}
+              </div>
+              <ul className="flex flex-col gap-3">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="type-body transition-colors duration-300 hover:[color:var(--accent-hover)]"
+                      style={{ color: 'var(--fg-base)' }}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          {/* CTA column */}
+          <div className="col-span-12 md:col-span-3">
+            <div
+              className="type-micro mb-5"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              НАЧАТЬ
+            </div>
+            <Link
+              href={nav.cta.href}
+              className="type-h3 inline-flex items-center gap-3 transition-all duration-500 hover:[color:var(--accent-hover)]"
+              style={{ color: 'var(--fg-base)' }}
+            >
+              {nav.cta.label}
+              <span aria-hidden>→</span>
+            </Link>
+            <p
+              className="type-micro mt-4"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              {brand.availability.toUpperCase()}
+            </p>
+          </div>
         </div>
 
-        <div>
-          <h4 className="eyebrow mb-4">Контакты</h4>
-          <ul className="space-y-2 text-sm text-fg/70">
-            <li><a href="mailto:hello@innertalk.ru" className="hover:text-accent">hello@innertalk.ru</a></li>
-            <li>Россия</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-line">
-        <div className="container-x py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <span>© {new Date().getFullYear()} Innertalk Studio</span>
-          <span className="font-mono">site.innertalk.ru</span>
+        {/* Bottom row */}
+        <div
+          className="mt-20 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+          style={{ borderTop: '1px solid var(--line-hairline)' }}
+        >
+          <span
+            className="type-micro"
+            style={{ color: 'var(--fg-subtle)' }}
+          >
+            {footer.copyright}
+          </span>
+          <span
+            className="type-micro tabular"
+            style={{ color: 'var(--fg-subtle)' }}
+          >
+            site.innertalk.ru · v2.0
+          </span>
         </div>
       </div>
     </footer>

@@ -1,67 +1,100 @@
 import Reveal from '@/components/Reveal';
+import Eyebrow from '@/components/Eyebrow';
 import ContactForm from '@/components/ContactForm';
-import { Mail, MessageCircle } from 'lucide-react';
+import { contact } from '@/lib/copy';
 
-export const metadata = { title: 'Контакты' };
+export const metadata = {
+  title: 'Контакт',
+  description: 'Напишите. Ответим в течение одного рабочего дня.',
+};
 
 export default function ContactPage() {
   return (
     <>
-      <section className="pt-40 pb-16">
+      {/* Main (light) */}
+      <section
+        data-theme="light"
+        className="relative pt-36 md:pt-44 pb-24 md:pb-40"
+      >
         <div className="container-x">
-          <Reveal><span className="eyebrow">Контакты</span></Reveal>
-          <Reveal delay={0.1}>
-            <h1 className="h-display mt-6 text-6xl md:text-8xl tracking-tighter max-w-5xl">
-              Давайте <span className="text-accent italic">поговорим</span>
-            </h1>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <p className="mt-8 max-w-2xl text-lg text-fg/70">
-              Расскажите о задаче — мы отвечаем в течение 24 часов.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="pb-32">
-        <div className="container-x grid lg:grid-cols-2 gap-10">
           <Reveal>
-            <div className="card p-8 md:p-10">
+            <Eyebrow>{contact.eyebrow}</Eyebrow>
+          </Reveal>
+          <div className="grid-12 mt-6 md:mt-10 items-end gap-y-10">
+            <Reveal delay={0.1} className="col-span-12 md:col-span-9">
+              <h1 className="type-display-xxl">{contact.title}</h1>
+            </Reveal>
+            <Reveal delay={0.2} className="col-span-12 md:col-span-3">
+              <p
+                className="type-body-l"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {contact.sub}
+              </p>
+            </Reveal>
+          </div>
+
+          {/* Form + metadata */}
+          <div className="grid-12 mt-20 md:mt-28 gap-y-16 items-start">
+            <div className="col-span-12 md:col-span-7">
               <ContactForm />
             </div>
-          </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="flex flex-col gap-4">
-              <a href="mailto:hello@innertalk.ru" className="card p-8 group">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface2 text-accent">
-                    <Mail size={20} />
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase tracking-widest text-muted">Почта</div>
-                    <div className="h-display text-2xl mt-1 group-hover:text-accent transition-colors">hello@innertalk.ru</div>
-                    <p className="text-sm text-fg/70 mt-2">Отвечаем в рабочие часы по Мск</p>
-                  </div>
-                </div>
-              </a>
+            <aside className="col-span-12 md:col-span-4 md:col-start-9 flex flex-col gap-12">
+              <MetaBlock label="ГОТОВНОСТЬ">
+                <p
+                  className="type-body"
+                  style={{ color: 'var(--fg-base)' }}
+                >
+                  {contact.meta.availability}
+                </p>
+              </MetaBlock>
 
-              <a href="https://t.me/innertalk" className="card p-8 group">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface2 text-accent">
-                    <MessageCircle size={20} />
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase tracking-widest text-muted">Telegram</div>
-                    <div className="h-display text-2xl mt-1 group-hover:text-accent transition-colors">@innertalk</div>
-                    <p className="text-sm text-fg/70 mt-2">Быстрая связь по проекту</p>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </Reveal>
+              <MetaBlock label="ПРЯМАЯ ПОЧТА">
+                <a
+                  href={`mailto:${contact.meta.email}`}
+                  className="type-h3 transition-colors hover:[color:var(--accent-hover)]"
+                  style={{ color: 'var(--fg-base)' }}
+                >
+                  {contact.meta.email}
+                </a>
+              </MetaBlock>
+
+              <MetaBlock label="КООРДИНАТЫ">
+                <p
+                  className="type-body tabular"
+                  style={{ color: 'var(--fg-base)' }}
+                >
+                  {contact.meta.coords}
+                </p>
+                <p
+                  className="type-micro mt-1"
+                  style={{ color: 'var(--fg-subtle)' }}
+                >
+                  {contact.meta.city} · {contact.meta.tz}
+                </p>
+              </MetaBlock>
+            </aside>
+          </div>
         </div>
       </section>
     </>
+  );
+}
+
+function MetaBlock({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div
+      className="pt-5"
+      style={{ borderTop: '1px solid var(--line-hairline)' }}
+    >
+      <div
+        className="type-micro mb-3"
+        style={{ color: 'var(--fg-subtle)' }}
+      >
+        {label}
+      </div>
+      {children}
+    </div>
   );
 }

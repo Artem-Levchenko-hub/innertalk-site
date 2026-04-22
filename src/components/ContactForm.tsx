@@ -1,7 +1,9 @@
 'use client';
+
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Check, Send } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { contact } from '@/lib/copy';
+import { EASE_OUT_EXPO } from '@/lib/motion';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -29,55 +31,119 @@ export default function ContactForm() {
       (e.target as HTMLFormElement).reset();
     } catch (err: any) {
       setStatus('error');
-      setError(err.message);
+      setError(err.message || contact.form.error);
     }
   }
 
-  if (status === 'sent') {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="text-center py-16"
-      >
-        <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 text-accent mb-6">
-          <Check size={32} />
-        </div>
-        <h3 className="h-display text-3xl mb-2">Спасибо!</h3>
-        <p className="text-fg/70">Мы получили ваше сообщение и скоро ответим.</p>
-        <button onClick={() => setStatus('idle')} className="mt-6 text-sm text-accent underline">
-          Отправить ещё одно
-        </button>
-      </motion.div>
-    );
-  }
-
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div>
-        <label htmlFor="name" className="text-xs uppercase tracking-widest text-muted mb-2 block">Имя</label>
-        <input id="name" name="name" type="text" required maxLength={100}
-               className="w-full bg-transparent border-b border-line focus:border-accent outline-none py-3 text-lg transition-colors" />
-      </div>
-      <div>
-        <label htmlFor="email" className="text-xs uppercase tracking-widest text-muted mb-2 block">Email</label>
-        <input id="email" name="email" type="email" required maxLength={200}
-               className="w-full bg-transparent border-b border-line focus:border-accent outline-none py-3 text-lg transition-colors" />
-      </div>
-      <div>
-        <label htmlFor="phone" className="text-xs uppercase tracking-widest text-muted mb-2 block">Телефон (необязательно)</label>
-        <input id="phone" name="phone" type="tel" maxLength={30}
-               className="w-full bg-transparent border-b border-line focus:border-accent outline-none py-3 text-lg transition-colors" />
-      </div>
-      <div>
-        <label htmlFor="message" className="text-xs uppercase tracking-widest text-muted mb-2 block">О проекте</label>
-        <textarea id="message" name="message" required rows={5} maxLength={5000}
-                  className="w-full bg-transparent border-b border-line focus:border-accent outline-none py-3 text-lg transition-colors resize-none" />
-      </div>
-      {error && <p className="text-sm text-accent2">{error}</p>}
-      <button type="submit" disabled={status === 'sending'} className="btn-primary mt-4 self-start disabled:opacity-50 disabled:cursor-not-allowed">
-        {status === 'sending' ? 'Отправка…' : <>Отправить <Send size={16} /></>}
-      </button>
-    </form>
+    <AnimatePresence mode="wait">
+      {status === 'sent' ? (
+        <motion.div
+          key="sent"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+          className="py-8"
+        >
+          <p className="type-display-l">{contact.form.success}</p>
+          <button
+            onClick={() => setStatus('idle')}
+            className="mt-8 type-eyebrow inline-flex items-center gap-2"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            ← ОТПРАВИТЬ ЕЩЁ
+          </button>
+        </motion.div>
+      ) : (
+        <motion.form
+          key="form"
+          onSubmit={onSubmit}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="flex flex-col gap-10"
+        >
+          <Field id="name" label={contact.form.name} type="text" required maxLength={100} />
+          <Field id="email" label={contact.form.email} type="email" required maxLength={200} />
+          <Field id="message" label={contact.form.message} as="textarea" required maxLength={5000} />
+
+          {error && (
+            <p
+              className="type-body"
+              style={{ color: 'var(--accent)' }}
+            >
+              {error}
+            </p>
+          )}
+
+          <div className="flex flex-col md:flex-row md:items-center gap-6 mt-2">
+            <button
+              type="submit"
+              disabled={status === 'sending'}
+              className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed self-start"
+            >
+              {status === 'sending' ? 'Отправка…' : contact.form.submit}
+              <span aria-hidden>→</span>
+            </button>
+            <span
+              className="type-micro"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              НАЖИМАЯ «ОТПРАВИТЬ», ВЫ СОГЛАШАЕТЕСЬ НА ОБРАБОТКУ ДАННЫХ.
+            </span>
+          </div>
+        </motion.form>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function Field({
+  id,
+  label,
+  type = 'text',
+  required,
+  maxLength,
+  as = 'input',
+}: {
+  id: string;
+  label: string;
+  type?: string;
+  required?: boolean;
+  maxLength?: number;
+  as?: 'input' | 'textarea';
+}) {
+  const Tag = as;
+  return (
+    <div className="flex flex-col gap-3">
+      <label
+        htmlFor={id}
+        className="type-micro"
+        style={{ color: 'var(--fg-subtle)' }}
+      >
+        {label.toUpperCase()}
+      </label>
+      {Tag === 'textarea' ? (
+        <textarea
+          id={id}
+          name={id}
+          required={required}
+          maxLength={maxLength}
+          rows={4}
+          className="field-line resize-none"
+        />
+      ) : (
+        <input
+          id={id}
+          name={id}
+          type={type}
+          required={required}
+          maxLength={maxLength}
+          className="field-line"
+        />
+      )}
+    </div>
   );
 }

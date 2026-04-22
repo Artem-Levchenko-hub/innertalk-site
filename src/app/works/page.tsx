@@ -1,8 +1,14 @@
 import WorksGrid from '@/components/WorksGrid';
+import CTABand from '@/components/CTABand';
+import Eyebrow from '@/components/Eyebrow';
 import Reveal from '@/components/Reveal';
 import { listWorks } from '@/lib/storage';
+import { worksIndex } from '@/lib/copy';
 
-export const metadata = { title: 'Работы' };
+export const metadata = {
+  title: 'Работы',
+  description: 'Избранные проекты студии Innertalk.',
+};
 export const dynamic = 'force-dynamic';
 
 export default async function WorksPage() {
@@ -10,27 +16,58 @@ export default async function WorksPage() {
 
   return (
     <>
-      <section className="relative pt-40 pb-16">
+      {/* Header (light) */}
+      <section
+        data-theme="light"
+        className="relative pt-36 md:pt-44 pb-16 md:pb-24"
+      >
         <div className="container-x">
-          <Reveal><span className="eyebrow">Портфолио</span></Reveal>
-          <Reveal delay={0.1}>
-            <h1 className="h-display mt-6 text-6xl md:text-8xl tracking-tighter">
-              Наши <span className="text-accent italic">работы</span>
-            </h1>
+          <Reveal>
+            <Eyebrow>{worksIndex.eyebrow}</Eyebrow>
           </Reveal>
-          <Reveal delay={0.2}>
-            <p className="mt-8 max-w-2xl text-lg text-fg/70">
-              Проекты, которые мы создавали — от ранних MVP до масштабных продуктовых релизов.
-            </p>
-          </Reveal>
+          <div className="grid-12 mt-6 md:mt-10 items-end gap-y-8">
+            <Reveal delay={0.1} className="col-span-12 md:col-span-8">
+              <h1 className="type-display-xxl">{worksIndex.title}</h1>
+            </Reveal>
+            <Reveal delay={0.2} className="col-span-12 md:col-span-4 md:pl-8">
+              <p
+                className="type-body-l"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {worksIndex.sub}
+              </p>
+              <div
+                className="mt-6 type-micro tabular flex items-center gap-3"
+                style={{ color: 'var(--fg-subtle)' }}
+              >
+                <span>{String(works.length).padStart(2, '0')}</span>
+                <span
+                  className="h-px flex-1"
+                  style={{ background: 'var(--line-hairline)' }}
+                />
+                <span>ПРОЕКТОВ</span>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <section className="py-16 md:py-24">
+      {/* Grid (light) */}
+      <section data-theme="light" className="relative pb-24 md:pb-40">
         <div className="container-x">
-          <WorksGrid works={works} />
+          <WorksGrid works={works} variant="index" withFilter />
         </div>
       </section>
+
+      {/* CTA (dark) */}
+      <CTABand
+        eyebrowLabel="НАЧАТЬ"
+        title1="Вдохновились?"
+        title2="Напишите нам."
+        buttonLabel="Обсудить проект"
+        buttonHref="/contact"
+        theme="dark"
+      />
     </>
   );
 }

@@ -1,12 +1,22 @@
 import { notFound } from 'next/navigation';
 import { getWorkBySlug, listWorks } from '@/lib/storage';
 import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Reveal from '@/components/Reveal';
-import { ArrowLeft } from 'lucide-react';
+import Eyebrow from '@/components/Eyebrow';
+import CaseStudyHero from '@/components/CaseStudyHero';
+import CaseStudyGallery from '@/components/CaseStudyGallery';
+import CaseStudySpecs from '@/components/CaseStudySpecs';
+import RelatedWorks from '@/components/RelatedWorks';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const work = await getWorkBySlug(slug);
   if (!work) return { title: 'Работа не найдена' };
@@ -17,111 +27,259 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function WorkPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const work = await getWorkBySlug(slug);
   if (!work || !work.published) notFound();
 
   const all = await listWorks({ publishedOnly: true });
+  const idx = all.findIndex((w) => w.id === work.id);
+  const next = all[(idx + 1) % all.length];
   const related = all.filter((w) => w.id !== work.id).slice(0, 3);
+
+  const year = new Date(work.createdAt).getFullYear();
+
+  const specRows = [
+    { label: 'Клиент', value: work.title.split(' — ')[0] ?? 'Innertalk' },
+    { label: 'Год', value: String(year) },
+    ...(work.category
+      ? [{ label: 'Дисциплина', value: work.category }]
+      : []),
+    ...(work.tags.length > 0
+      ? [
+          {
+            label: 'Стек',
+            value: work.tags.join(' · '),
+          },
+        ]
+      : []),
+    { label: 'Студия', value: 'Innertalk, Москва' },
+  ];
 
   return (
     <>
-      <section className="pt-32">
-        <div className="container-x">
-          <Link href="/works" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors">
-            <ArrowLeft size={16} /> Все работы
+      {/* Intro metadata (light) — 80vh of quiet */}
+      <section
+        data-theme="light"
+        className="relative min-h-[80vh] flex flex-col items-center justify-center pt-32 pb-16"
+      >
+        <div className="container-x flex flex-col items-center gap-6 text-center">
+          <Link
+            href="/works"
+            className="type-eyebrow inline-flex items-center gap-2 self-start md:self-auto"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            <ArrowLeft size={12} /> ВСЕ РАБОТЫ
           </Link>
-        </div>
-      </section>
 
-      <section className="pt-8 pb-16">
-        <div className="container-x">
-          <Reveal><span className="eyebrow">{work.category || 'Проект'}</span></Reveal>
-          <Reveal delay={0.1}>
-            <h1 className="h-display mt-6 text-5xl md:text-7xl lg:text-8xl max-w-5xl tracking-tighter">{work.title}</h1>
-          </Reveal>
-          {work.excerpt && (
-            <Reveal delay={0.2}>
-              <p className="mt-8 max-w-2xl text-lg text-fg/70">{work.excerpt}</p>
-            </Reveal>
-          )}
-
-          {work.tags.length > 0 && (
-            <Reveal delay={0.3}>
-              <div className="mt-8 flex flex-wrap gap-2">
-                {work.tags.map((t) => (
-                  <span key={t} className="text-xs font-mono px-3 py-1 rounded-full border border-line text-muted">
-                    #{t}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          )}
-        </div>
-      </section>
-
-      {work.coverUrl && (
-        <section className="pb-16">
-          <div className="container-x">
-            <Reveal>
-              <div className="relative aspect-video overflow-hidden rounded-3xl border border-line bg-surface2">
-                <img src={work.coverUrl} alt={work.title} className="h-full w-full object-cover" />
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
-      <section className="pb-24 md:pb-32">
-        <div className="container-x max-w-3xl">
-          <Reveal>
-            <div className="prose prose-invert max-w-none whitespace-pre-wrap text-lg leading-relaxed text-fg/80">
-              {work.description}
+          <div className="flex flex-col items-center gap-3 mt-12 md:mt-16">
+            <Eyebrow subtle>CASE · {year}</Eyebrow>
+            <div
+              className="h-px w-16"
+              style={{ background: 'var(--line-default)' }}
+            />
+            <div
+              className="type-micro tabular"
+              style={{ color: 'var(--fg-subtle)' }}
+            >
+              {(work.category || 'PROJECT').toUpperCase()}
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {work.images.length > 0 && (
-        <section className="pb-24">
-          <div className="container-x grid sm:grid-cols-2 gap-4">
-            {work.images.map((img, i) => (
-              <Reveal key={i} delay={i * 0.05}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-surface2">
-                  <img src={img.url} alt={img.alt || work.title} className="h-full w-full object-cover" />
-                </div>
+      {/* Hero scroll-scrub */}
+      {work.coverUrl && (
+        <CaseStudyHero
+          coverUrl={work.coverUrl}
+          title={work.title}
+          category={work.category}
+          year={year}
+        />
+      )}
+
+      {/* Title + description (light) */}
+      <section
+        data-theme="light"
+        className="relative py-24 md:py-32 lg:py-40"
+      >
+        <div className="container-x">
+          <div className="grid-12 gap-y-12 items-start">
+            <div className="col-span-12 md:col-span-7">
+              <Reveal>
+                <h2 className="type-display-l">{work.title}</h2>
               </Reveal>
-            ))}
+              {work.tags.length > 0 && (
+                <Reveal delay={0.1}>
+                  <div className="mt-10 flex flex-wrap gap-2">
+                    {work.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="type-micro px-3 py-1.5 rounded-full"
+                        style={{
+                          border: '1px solid var(--line-hairline)',
+                          color: 'var(--fg-muted)',
+                        }}
+                      >
+                        #{t}
+                      </span>
+                    ))}
+                  </div>
+                </Reveal>
+              )}
+            </div>
+            {work.excerpt && (
+              <Reveal delay={0.15} className="col-span-12 md:col-span-5 md:pl-8">
+                <p
+                  className="type-body-l"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {work.excerpt}
+                </p>
+              </Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Challenge / approach (dark) */}
+      {work.description && (
+        <section
+          data-theme="dark"
+          className="relative py-24 md:py-32 lg:py-40"
+        >
+          <div className="container-x">
+            <div className="mb-14 md:mb-20">
+              <Eyebrow>ОПИСАНИЕ</Eyebrow>
+            </div>
+            <div className="grid-12 gap-y-12">
+              <div className="col-span-12 md:col-span-10 md:col-start-2">
+                <div
+                  className="type-body-l whitespace-pre-wrap"
+                  style={{ color: 'var(--fg-base)', maxWidth: '68ch' }}
+                >
+                  {work.description}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       )}
 
+      {/* Gallery — full-bleed image stack (dark) */}
+      {work.images.length > 0 && (
+        <section
+          data-theme="dark"
+          className="relative pb-24 md:pb-32 lg:pb-40"
+        >
+          <div className="container-x mb-14 md:mb-20">
+            <Eyebrow>ГАЛЕРЕЯ</Eyebrow>
+          </div>
+          <CaseStudyGallery images={work.images} title={work.title} />
+        </section>
+      )}
+
+      {/* Spec sheet (light) */}
+      <section
+        data-theme="light"
+        className="relative py-24 md:py-32 lg:py-40"
+      >
+        <div className="container-x">
+          <div className="mb-14 md:mb-20">
+            <Eyebrow>СПЕЦИФИКАЦИЯ</Eyebrow>
+          </div>
+          <CaseStudySpecs
+            rows={specRows}
+            quote={
+              work.excerpt
+                ? {
+                    body: work.excerpt,
+                    attribution: 'Innertalk Studio',
+                  }
+                : undefined
+            }
+          />
+        </div>
+      </section>
+
+      {/* Related works (light) */}
       {related.length > 0 && (
-        <section className="pb-32 border-t border-line pt-24">
-          <div className="container-x">
-            <Reveal>
-              <div className="mb-12 flex items-end justify-between">
-                <h2 className="h-display text-4xl md:text-5xl">Похожие работы</h2>
-                <Link href="/works" className="btn-ghost">Все</Link>
+        <section
+          data-theme="light"
+          className="relative pb-24 md:pb-32 lg:pb-40"
+          style={{ borderTop: '1px solid var(--line-hairline)' }}
+        >
+          <div className="container-x pt-24 md:pt-32">
+            <div className="mb-14 md:mb-20 grid-12 items-end gap-y-6">
+              <div className="col-span-12 md:col-span-8">
+                <Eyebrow>СМЕЖНЫЕ ПРОЕКТЫ</Eyebrow>
+                <h2 className="type-display-l mt-6">Ещё одно — ещё точнее.</h2>
               </div>
-            </Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {related.map((r, i) => (
-                <Reveal key={r.id} delay={i * 0.08}>
-                  <Link href={`/works/${r.slug}`} className="card block overflow-hidden group">
-                    {r.coverUrl && (
-                      <div className="aspect-[4/5] overflow-hidden bg-surface2">
-                        <img src={r.coverUrl} alt={r.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                      </div>
-                    )}
-                    <div className="p-6">
-                      <span className="text-xs uppercase tracking-widest text-muted">{r.category || '—'}</span>
-                      <h3 className="h-display text-xl mt-2">{r.title}</h3>
-                    </div>
+              <div className="col-span-12 md:col-span-4 md:justify-self-end">
+                <Link
+                  href="/works"
+                  className="type-eyebrow inline-flex items-center gap-3"
+                  style={{ color: 'var(--fg-base)' }}
+                >
+                  ВСЕ РАБОТЫ
+                  <span
+                    aria-hidden
+                    className="h-px w-8"
+                    style={{ background: 'var(--fg-base)' }}
+                  />
+                  <span aria-hidden>→</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="pl-6 md:pl-10 lg:pl-16">
+            <RelatedWorks works={related} />
+          </div>
+        </section>
+      )}
+
+      {/* Next project CTA (dark) */}
+      {next && next.id !== work.id && (
+        <section
+          data-theme="dark"
+          className="relative py-24 md:py-32 lg:py-40 group/next overflow-hidden"
+        >
+          <div className="container-x">
+            <div className="grid-12 items-end gap-y-10">
+              <div className="col-span-12 md:col-span-8">
+                <Eyebrow>NEXT · {String(((idx + 1) % all.length) + 1).padStart(2, '0')}</Eyebrow>
+                <Link
+                  href={`/works/${next.slug}`}
+                  className="type-display-l mt-6 inline-flex items-start gap-4 group/link"
+                >
+                  <span>{next.title}</span>
+                  <ArrowRight
+                    size={40}
+                    className="mt-4 transition-transform duration-500 ease-out-expo group-hover/link:translate-x-2"
+                  />
+                </Link>
+              </div>
+
+              {next.coverUrl && (
+                <div className="col-span-12 md:col-span-4 md:justify-self-end">
+                  <Link
+                    href={`/works/${next.slug}`}
+                    className="block relative w-full md:w-80 aspect-[4/5] overflow-hidden rounded-lg"
+                  >
+                    <Image
+                      src={next.coverUrl}
+                      alt={next.title}
+                      fill
+                      sizes="320px"
+                      className="object-cover transition-transform duration-[900ms] ease-out-expo hover:scale-[1.02]"
+                    />
                   </Link>
-                </Reveal>
-              ))}
+                </div>
+              )}
             </div>
           </div>
         </section>

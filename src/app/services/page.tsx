@@ -1,40 +1,75 @@
-import ServicesGrid from '@/components/ServicesGrid';
+import ServicesDetail from '@/components/ServicesDetail';
+import ProcessStrip from '@/components/ProcessStrip';
+import CTABand from '@/components/CTABand';
+import Eyebrow from '@/components/Eyebrow';
 import Reveal from '@/components/Reveal';
-import Link from 'next/link';
+import { services as copy } from '@/lib/copy';
 
-export const metadata = { title: 'Услуги' };
+export const metadata = {
+  title: 'Дисциплины',
+  description: 'Шесть направлений студии Innertalk. Один процесс. От брифа до запуска.',
+};
 
 export default function ServicesPage() {
   return (
     <>
-      <section className="relative pt-40 pb-24">
+      {/* Header (light) */}
+      <section
+        data-theme="light"
+        className="relative pt-36 md:pt-44 pb-16 md:pb-24"
+      >
         <div className="container-x">
-          <Reveal><span className="eyebrow">Услуги</span></Reveal>
-          <Reveal delay={0.1}>
-            <h1 className="h-display mt-6 text-6xl md:text-8xl max-w-5xl tracking-tighter">
-              Что мы <span className="text-accent italic">делаем</span>
-            </h1>
+          <Reveal>
+            <Eyebrow>{copy.eyebrow}</Eyebrow>
           </Reveal>
-          <Reveal delay={0.2}>
-            <p className="mt-8 max-w-2xl text-lg text-fg/70">
-              От исследования рынка до запуска продукта и его развития — покрываем весь цикл создания цифрового продукта.
-            </p>
-          </Reveal>
+          <div className="grid-12 mt-6 md:mt-10 items-end gap-y-8">
+            <Reveal delay={0.1} className="col-span-12 md:col-span-8">
+              <h1 className="type-display-xxl">{copy.title}</h1>
+            </Reveal>
+            <Reveal delay={0.2} className="col-span-12 md:col-span-4 md:pl-8">
+              <p
+                className="type-body-l"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {copy.sub}
+              </p>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <section className="pb-24 md:pb-40">
+      {/* Services detail (light) */}
+      <section data-theme="light" className="relative pb-24 md:pb-40">
         <div className="container-x">
-          <ServicesGrid />
+          <ServicesDetail />
         </div>
       </section>
 
-      <section className="py-24 border-t border-line">
-        <div className="container-x flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <h2 className="h-display text-4xl md:text-5xl">Нужна помощь <span className="text-accent italic">с проектом?</span></h2>
-          <Link href="/contact" className="btn-primary self-start md:self-auto">Написать нам</Link>
+      {/* Process (dark, pinned horizontal on desktop) */}
+      <section data-theme="dark" className="relative">
+        <div className="container-x pt-24 md:pt-32 lg:pt-40 pb-8 md:pb-12">
+          <Eyebrow number={copy.process.eyebrow.split(' / ')[0]}>
+            {copy.process.eyebrow.split(' / ')[1]}
+          </Eyebrow>
+          <h2 className="type-display-l mt-6 md:mt-10 max-w-4xl">
+            <span className="block">{copy.process.title}</span>
+            <span className="block" style={{ color: 'var(--fg-muted)' }}>
+              {copy.process.titleAccent}
+            </span>
+          </h2>
         </div>
+        <ProcessStrip steps={copy.process.steps} />
       </section>
+
+      {/* CTA (dark) */}
+      <CTABand
+        eyebrowLabel="НАЧАТЬ"
+        title1="Есть проект?"
+        title2="Обсудим за 30 минут."
+        buttonLabel="Обсудить проект"
+        buttonHref="/contact"
+        theme="dark"
+      />
     </>
   );
 }
